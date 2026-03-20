@@ -1,0 +1,26 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/api/*"
+  to = "http://localhost:5000/api/:splat" # This should be the production backend URL (e.g., from Render)
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "http://localhost:5000/uploads/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin/reset"
+  to = "http://localhost:5000/admin/reset"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

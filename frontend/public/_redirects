@@ -1,0 +1,8 @@
+# Redirect all /api calls to the backend
+/api/*  %BACKEND_URL%/api/:splat  200!
+
+# Redirect all /uploads to the backend
+/uploads/*  %BACKEND_URL%/uploads/:splat  200!
+
+# SPA redirect for React Router
+/*  /index.html  200
