@@ -6,11 +6,9 @@ export const protect = async (req, res, next) => {
   if (token) {
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'local_secret_key');
-      // Since auth is hardcoded in .env, we just mock the user object
       req.user = {
-        _id: decoded.userId || '60c72b2f9b1d8b001c8e4f1a',
-        role: decoded.role || 'admin',
-        name: "Admin",
+        _id: decoded.userId,
+        role: decoded.role,
       };
       next();
     } catch (error) {

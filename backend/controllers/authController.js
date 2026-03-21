@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import Author from '../models/Author.js';
+import prisma from '../lib/prisma.js';
 
 // @desc    Basic login - check username & password
 // @route   POST /api/auth/login
@@ -39,10 +39,13 @@ export const authUser = async (req, res) => {
       return;
     } 
 
-    // Check for author login in MongoDB
-    const author = await Author.findOne({ email: normalizedUsername });
+    // Check for author login in Neon SQL
+    const author = await prisma.author.findUnique({
+       where: { email: normalizedUsername }
+    });
+    
     if (author && (await bcrypt.compare(password, author.password))) {
-      const token = jwt.sign({ userId: author._id, role: author.role }, process.env.JWT_SECRET || 'local_secret_key', {
+      const token = jwt.sign({ userId: author.id, role: author.role }, process.env.JWT_SECRET || 'local_secret_key', {
         expiresIn: '30d',
       });
 
@@ -59,7 +62,7 @@ export const authUser = async (req, res) => {
           name: author.name,
           username: author.email,
           role: author.role,
-          _id: author._id,
+          _id: author.id,
         },
       });
       return;

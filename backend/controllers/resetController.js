@@ -1,15 +1,13 @@
-import Category from '../models/Category.js';
-import Author from '../models/Author.js';
-import Post from '../models/Post.js';
+import prisma from '../lib/prisma.js';
 import fs from 'fs';
 import path from 'path';
 
 export const resetPlatform = async (req, res) => {
   try {
-    // 1. Wipe Collections
-    await Category.deleteMany({});
-    await Author.deleteMany({});
-    await Post.deleteMany({});
+    // 1. Wipe Collections (SQL TRUNCATE or Delete)
+    await prisma.post.deleteMany({});
+    await prisma.author.deleteMany({});
+    await prisma.category.deleteMany({});
 
     // 2. Clear uploads folder
     const uploadsDir = path.join(process.cwd(), 'uploads');
@@ -32,11 +30,11 @@ export const resetPlatform = async (req, res) => {
       { name: 'Home Insurance', slug: 'home-insurance', description: 'Home policies' },
       { name: 'Business Insurance', slug: 'business-insurance', description: 'Business policies' }
     ];
-    await Category.insertMany(defaults);
+    await prisma.category.createMany({ data: defaults });
 
-    res.json({ success: true, message: "Production Database reset to clean state with global defaults." });
+    res.json({ success: true, message: "Production Neon SQL Database reset to clean state with global defaults." });
   } catch (error) {
     console.error('Reset Error:', error);
-    res.status(500).json({ success: false, message: 'Hard Reset Protocol failed on database level.' });
+    res.status(500).json({ success: false, message: 'Hard Reset Protocol failed on SQL level.' });
   }
 };

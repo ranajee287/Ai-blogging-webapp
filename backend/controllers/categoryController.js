@@ -1,11 +1,13 @@
-import Category from '../models/Category.js';
+import prisma from '../lib/prisma.js';
 
 // @desc    Get all categories
 // @route   GET /api/categories
 // @access  Public
 export const getCategories = async (req, res) => {
   try {
-    const categories = await Category.find({});
+    const categories = await prisma.category.findMany({
+       orderBy: { name: 'asc' }
+    });
     res.json(categories);
   } catch (error) {
     res.status(500).json({ message: "Error fetching categories" });
@@ -17,7 +19,16 @@ export const getCategories = async (req, res) => {
 // @access  Public
 export const getCategoryById = async (req, res) => {
   try {
-    const category = await Category.findOne({ $or: [{ _id: req.params.id }, { slug: req.params.id }] });
+    const { id } = req.params;
+    const category = await prisma.category.findFirst({
+      where: {
+        OR: [
+          { id },
+          { slug: id }
+        ]
+      }
+    });
+    
     if (category) {
       res.json(category);
     } else {
@@ -33,12 +44,14 @@ export const createCategory = async (req, res) => {
     const { name, description } = req.body;
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     
-    const exists = await Category.findOne({ slug });
+    const exists = await prisma.category.findUnique({ where: { slug } });
     if (exists) {
       return res.status(400).json({ message: "Category already exists" });
     }
 
-    const category = await Category.create({ name, slug, description });
+    const category = await prisma.category.create({
+      data: { name, slug, description }
+    });
     res.status(201).json(category);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -47,34 +60,30 @@ export const createCategory = async (req, res) => {
 
 export const updateCategory = async (req, res) => {
   try {
+    const { id } = req.params;
     const { name, description } = req.body;
-    const category = await Category.findById(req.params.id);
-
-    if (category) {
-      if (name) {
-        category.name = name;
-        category.slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-      }
-      category.description = description || category.description;
-      const updatedCategory = await category.save();
-      res.json(updatedCategory);
-    } else {
-      res.status(404).json({ message: "Category not found" });
+    
+    const data = {};
+    if (name) {
+       data.name = name;
+       data.slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     }
+    if (description !== undefined) data.description = description;
+
+    const updatedCategory = await prisma.category.update({
+      where: { id },
+      data
+    });
+    res.json(updatedCategory);
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(404).json({ message: "Category not found" });
   }
 };
 
 export const deleteCategory = async (req, res) => {
   try {
-    const category = await Category.findById(req.params.id);
-    if (category) {
-      await category.deleteOne();
-      res.json({ message: "Category removed" });
-    } else {
-      res.status(404).json({ message: "Category not found" });
-    }
+    await prisma.category.delete({ where: { id: req.params.id } });
+    res.json({ message: "Category removed" });
   } catch (error) {
     res.status(404).json({ message: "Category not found" });
   }

@@ -1,15 +1,19 @@
-import Post from '../models/Post.js';
-import Category from '../models/Category.js';
+import prisma from '../lib/prisma.js';
 
 // @desc    Get all posts
 // @route   GET /api/posts
 // @access  Public
 export const getPosts = async (req, res) => {
   try {
-    const posts = await Post.find({})
-      .populate('category')
-      .populate('author_id', 'name photo bio')
-      .sort({ createdAt: -1 });
+    const posts = await prisma.post.findMany({
+      include: {
+        category: true,
+        author: {
+          select: { name: true, photo: true, bio: true }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
     res.json(posts);
   } catch (error) {
     res.status(500).json({ message: "Error fetching posts" });
@@ -21,9 +25,21 @@ export const getPosts = async (req, res) => {
 // @access  Public
 export const getPostById = async (req, res) => {
   try {
-    const post = await Post.findOne({ $or: [{ _id: req.params.id }, { slug: req.params.id }] })
-      .populate('category')
-      .populate('author_id', 'name photo bio');
+    const { id } = req.params;
+    const post = await prisma.post.findFirst({
+      where: {
+        OR: [
+          { id },
+          { slug: id }
+        ]
+      },
+      include: {
+        category: true,
+        author: {
+           select: { name: true, photo: true, bio: true }
+        }
+      }
+    });
     
     if (post) {
       res.json(post);
@@ -41,31 +57,35 @@ export const createPost = async (req, res) => {
     const { title, content, excerpt, featuredImage, category, status } = req.body;
     const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     
-    const exists = await Post.findOne({ slug });
+    const exists = await prisma.post.findUnique({ where: { slug } });
     if (exists) {
       return res.status(400).json({ message: "A post with this title already exists" });
     }
 
-    const post = await Post.create({
-      title,
-      slug,
-      content,
-      excerpt,
-      featuredImage,
-      category,
-      status: status || 'draft',
-      author_id: req.user?._id || null,
+    const post = await prisma.post.create({
+      data: {
+        title,
+        slug,
+        content,
+        excerpt,
+        featuredImage,
+        status: status || 'draft',
+        categoryId: category,
+        authorId: req.user?._id || null, // from middleware
+      },
+      include: {
+        category: true,
+        author: { select: { name: true, photo: true, bio: true } }
+      }
     });
 
-    const populatedPost = await post.populate(['category', { path: 'author_id', select: 'name photo bio' }]);
-    
     // Emit real-time update
     const io = req.app.get('io');
-    if (io && post.author_id) {
-      io.to(`author_${post.author_id}`).emit('post_updated', populatedPost);
+    if (io && post.authorId) {
+      io.to(`author_${post.authorId}`).emit('post_updated', post);
     }
 
-    res.status(201).json(populatedPost);
+    res.status(201).json(post);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -74,31 +94,39 @@ export const createPost = async (req, res) => {
 // @desc    Update existing post
 export const updatePost = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const { id } = req.params;
+    const { title, content, excerpt, featuredImage, category, status } = req.body;
+    
+    const post = await prisma.post.findUnique({ where: { id } });
     if (!post) return res.status(404).json({ message: "Post not found" });
 
-    const { title, content, excerpt, featuredImage, category, status } = req.body;
-
+    const data = {};
     if (title && title !== post.title) {
-      post.title = title;
-      post.slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+        data.title = title;
+        data.slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     }
     
-    if (content) post.content = content;
-    if (excerpt !== undefined) post.excerpt = excerpt;
-    if (featuredImage !== undefined) post.featuredImage = featuredImage;
-    if (category) post.category = category;
-    if (status) post.status = status;
+    if (content) data.content = content;
+    if (excerpt !== undefined) data.excerpt = excerpt;
+    if (featuredImage !== undefined) data.featuredImage = featuredImage;
+    if (category) data.categoryId = category;
+    if (status) data.status = status;
 
-    const updatedPost = await post.save();
-    const populatedPost = await updatedPost.populate(['category', { path: 'author_id', select: 'name photo bio' }]);
+    const updatedPost = await prisma.post.update({
+      where: { id },
+      data,
+      include: {
+        category: true,
+        author: { select: { name: true, photo: true, bio: true } }
+      }
+    });
 
     const io = req.app.get('io');
-    if (io && post.author_id) {
-      io.to(`author_${post.author_id}`).emit('post_updated', populatedPost);
+    if (io && updatedPost.authorId) {
+      io.to(`author_${updatedPost.authorId}`).emit('post_updated', updatedPost);
     }
 
-    res.json(populatedPost);
+    res.json(updatedPost);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
@@ -107,17 +135,16 @@ export const updatePost = async (req, res) => {
 // @desc    Delete post
 export const deletePost = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const { id } = req.params;
+    const post = await prisma.post.findUnique({ where: { id } });
     if (!post) return res.status(404).json({ message: "Post not found" });
 
-    const deletedId = post._id;
-    const authorId = post.author_id;
-    
-    await post.deleteOne();
+    const authorId = post.authorId;
+    await prisma.post.delete({ where: { id } });
     
     const io = req.app.get('io');
     if (io && authorId) {
-      io.to(`author_${authorId}`).emit('post_deleted', deletedId);
+      io.to(`author_${authorId}`).emit('post_deleted', id);
     }
     
     res.json({ message: "Post removed" });

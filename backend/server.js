@@ -5,15 +5,8 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import cookieParser from "cookie-parser";
 
-import mongoose from "mongoose";
-
 // Load env variables
 dotenv.config();
-
-// Connect to MongoDB Atlas
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ Connected to MongoDB Atlas'))
-  .catch(err => console.error('❌ MongoDB Connection Error:', err));
 
 // Initialize express & socket.io
 const app = express();
