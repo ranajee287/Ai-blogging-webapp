@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { ShieldCheck, User, Lock, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
 
 const Login = () => {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,14 +21,10 @@ const Login = () => {
     setError('');
     setIsSubmitting(true);
 
-    const result = await login(username, password);
+    const result = await login(email, password);
 
     if (result.success) {
-      if (result.user?.role === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate('/author/dashboard');
-      }
+      navigate('/admin');
     } else {
       setError(result.message);
     }
@@ -58,21 +54,21 @@ const Login = () => {
               </div>
             )}
 
-            {/* Username */}
+            {/* Email */}
             <div className="space-y-2">
               <label className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] ml-1">
-                Username / Email
+                Email Address
               </label>
               <div className="relative group/field">
                 <User className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within/field:text-blue-500 transition-colors" />
                 <input
-                  type="text"
+                  type="email"
                   required
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full h-16 pl-14 pr-6 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-blue-500/50 transition-all text-white placeholder:text-slate-700 font-medium"
-                  placeholder="admin or author@test.com"
-                  autoComplete="username"
+                  placeholder="author@test.com"
+                  autoComplete="email"
                 />
               </div>
             </div>
@@ -112,7 +108,11 @@ const Login = () => {
             </button>
           </form>
 
-          <p className="mt-12 text-center text-xs text-slate-600 font-mono tracking-widest">
+          <p className="mt-8 text-center text-sm text-slate-600">
+             Don't have an author account? <Link to="/signup" className="text-blue-400 hover:text-blue-300 font-bold ml-1 transition-colors">Sign Up</Link>
+          </p>
+
+          <p className="mt-8 text-center text-xs text-slate-600 font-mono tracking-widest">
             ENCRYPTED SESSION ACTIVE
           </p>
         </div>

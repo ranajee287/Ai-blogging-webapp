@@ -29,20 +29,21 @@ const PostEditor = () => {
     const init = async () => {
       try {
         const catRes = await axios.get('/api/categories');
-        setCategories(catRes.data);
+        const categoriesData = catRes.data.categories || [];
+        setCategories(categoriesData);
 
-        if (!isEditMode && catRes.data.length > 0) {
-          setFormData(prev => ({ ...prev, category: catRes.data[0]._id }));
+        if (!isEditMode && categoriesData.length > 0) {
+          setFormData(prev => ({ ...prev, category: categoriesData[0].id }));
         }
 
         if (isEditMode) {
-          const postRes = await axios.get(`/api/posts/${id}`);
-          const post = postRes.data;
+          const postRes = await axios.get(`/api/admin/posts/${id}`);
+          const post = postRes.data.post;
           setFormData({
             title: post.title || '',
             content: post.content || '',
             excerpt: post.excerpt || '',
-            category: post.category?._id || post.category || '',
+            category: post.category?.id || post.category || '',
             status: post.status || 'draft',
             featuredImage: post.featuredImage || '',
           });
@@ -63,9 +64,9 @@ const PostEditor = () => {
 
     try {
       if (isEditMode) {
-        await axios.put(`/api/posts/${id}`, formData);
+        await axios.put(`/api/admin/posts/${id}`, formData);
       } else {
-        await axios.post('/api/posts', formData);
+        await axios.post('/api/admin/posts', formData);
       }
       navigate('/admin/posts');
     } catch (err) {
@@ -188,7 +189,7 @@ const PostEditor = () => {
               >
                 <option value="">Select Category...</option>
                 {categories.map((cat) => (
-                  <option key={cat._id} value={cat._id}>{cat.name}</option>
+                  <option key={cat.id} value={cat.id}>{cat.name}</option>
                 ))}
               </select>
             </div>

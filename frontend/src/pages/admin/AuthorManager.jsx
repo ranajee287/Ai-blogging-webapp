@@ -11,7 +11,7 @@ const AuthorManager = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const [formData, setFormData] = useState({
-    _id: '',
+    id: '',
     name: '',
     email: '',
     bio: '',
@@ -38,7 +38,7 @@ const AuthorManager = () => {
 
   const openNewModal = () => {
     setIsEditing(false);
-    setFormData({ _id: '', name: '', email: '', bio: '', role: 'author', status: 'active' });
+    setFormData({ id: '', name: '', email: '', bio: '', role: 'author', status: 'active' });
     setPhotoFile(null);
     setShowModal(true);
   };
@@ -60,11 +60,12 @@ const AuthorManager = () => {
     data.append('bio', formData.bio);
     data.append('role', formData.role);
     data.append('status', formData.status);
+    if (formData.password) data.append('password', formData.password);
     if (photoFile) data.append('photo', photoFile);
 
     try {
       if (isEditing) {
-        await axios.put(`/api/authors/${formData._id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+        await axios.put(`/api/authors/${formData.id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } });
       } else {
         await axios.post('/api/authors', data, { headers: { 'Content-Type': 'multipart/form-data' } });
       }
@@ -81,7 +82,7 @@ const AuthorManager = () => {
     if (!window.confirm('Deleting this author will unassign their posts. Continue?')) return;
     try {
       await axios.delete(`/api/authors/${id}`);
-      setAuthors(authors.filter((a) => a._id !== id));
+      setAuthors(authors.filter((a) => a.id !== id));
     } catch (error) {
       console.error('Error deleting author:', error);
     }
@@ -143,7 +144,7 @@ const AuthorManager = () => {
                </thead>
                <tbody className="divide-y divide-white/5">
                  {filteredAuthors.map((author, idx) => (
-                   <tr key={author._id} className="hover:bg-white/[0.03] transition-colors group" data-aos="fade-up" data-aos-delay={idx * 50}>
+                   <tr key={author.id} className="hover:bg-white/[0.03] transition-colors group" data-aos="fade-up" data-aos-delay={idx * 50}>
                      <td className="px-8 py-6">
                        <div className="flex items-center gap-4">
                          <div className="w-14 h-14 rounded-2xl border-2 border-white/5 overflow-hidden bg-slate-800 p-0.5 group-hover:border-blue-500/30 transition-all">
@@ -181,7 +182,7 @@ const AuthorManager = () => {
                            <Edit2 className="w-4 h-4" />
                          </button>
                          <button 
-                           onClick={() => handleDelete(author._id)} 
+                           onClick={() => handleDelete(author.id)} 
                            className="p-3 rounded-xl bg-white/5 border border-white/5 text-slate-400 hover:text-red-400 hover:border-red-500/30 transition-all"
                            title="Revoke Access"
                          >

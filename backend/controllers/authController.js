@@ -33,7 +33,7 @@ export const authUser = async (req, res) => {
           name: "Admin",
           username: adminUsername,
           role: "admin",
-          _id: '60c72b2f9b1d8b001c8e4f1a',
+          id: '60c72b2f9b1d8b001c8e4f1a',
         },
       });
       return;
@@ -62,7 +62,7 @@ export const authUser = async (req, res) => {
           name: author.name,
           username: author.email,
           role: author.role,
-          _id: author.id,
+          id: author.id,
         },
       });
       return;
@@ -71,6 +71,70 @@ export const authUser = async (req, res) => {
     res.status(401).json({ success: false, message: "Invalid username or password" });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server auth error" });
+  }
+};
+
+export const getProfile = async (req, res) => {
+  try {
+    // Check for hardcoded admin first
+    if (req.user.id === '60c72b2f9b1d8b001c8e4f1a') {
+      return res.json({
+        id: '60c72b2f9b1d8b001c8e4f1a',
+        name: "Admin",
+        username: process.env.ADMIN_USERNAME || 'admin',
+        role: "admin",
+      });
+    }
+
+    const author = await prisma.author.findUnique({
+      where: { id: req.user.id }
+    });
+    
+    if (!author) return res.status(404).json({ message: "Profile not found" });
+    
+    res.json({
+      id: author.id,
+      name: author.name,
+      email: author.email,
+      role: author.role,
+      photo: author.photo
+    });
+  } catch (error) {
+    console.error("GET_PROFILE_ERROR:", error);
+    res.status(500).json({ message: "Error fetching profile", error: error.message });
+  }
+};
+
+export const registerAuthor = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: "Please enter all fields" });
+    }
+
+    const exists = await prisma.author.findUnique({ where: { email } });
+    if (exists) return res.status(400).json({ message: "Email already exists" });
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    const author = await prisma.author.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role: "author",
+        status: "active"
+      }
+    });
+
+    res.status(201).json({
+       success: true,
+       message: "Registration successful! You can now log in."
+    });
+  } catch (error) {
+    console.error("REGISTER_ERROR:", error);
+    res.status(500).json({ message: error.message });
   }
 };
 

@@ -46,8 +46,9 @@ const Home = () => {
     const fetchLatest = async () => {
       try {
         const res = await axios.get('/api/posts');
-        const published = res.data.filter(p => p.status === 'published' || !p.status);
-        setLatestPosts(published.slice(0, 3));
+        if (res.data.success && Array.isArray(res.data.posts)) {
+          setLatestPosts(res.data.posts.slice(0, 3));
+        }
       } catch (error) {
         console.error('Error fetching latest posts', error);
       } finally {
@@ -216,7 +217,7 @@ const Home = () => {
             ) : (
               <div className="space-y-8">
                 {latestPosts.map((post, idx) => (
-                  <article key={post._id} className="glass-card rounded-3xl p-6 group flex flex-col md:flex-row gap-8" data-aos="fade-up" data-aos-delay={idx * 100}>
+                  <article key={post.id} className="glass-card rounded-3xl p-6 group flex flex-col md:flex-row gap-8" data-aos="fade-up" data-aos-delay={idx * 100}>
                     <div className="w-full md:w-64 h-48 rounded-2xl overflow-hidden bg-slate-800 flex-shrink-0 relative">
                       {post.featuredImage ? (
                         <img src={post.featuredImage} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
@@ -241,9 +242,9 @@ const Home = () => {
                        <div className="flex items-center justify-between mt-auto pt-6 border-t border-white/5">
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center overflow-hidden">
-                              <img src={`https://i.pravatar.cc/32?img=${idx + 1}`} alt="Avatar" />
+                              <img src={post.author?.photo || `https://i.pravatar.cc/32?img=${idx + 1}`} alt="Avatar" />
                             </div>
-                            <span className="text-xs font-bold text-slate-300">Policy Expert</span>
+                            <span className="text-xs font-bold text-slate-300">{post.author?.name || 'Policy Expert'}</span>
                           </div>
                           <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
                             {new Date(post.createdAt || Date.now()).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}

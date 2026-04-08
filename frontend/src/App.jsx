@@ -13,6 +13,7 @@ import AuthorDashboard from './pages/author/AuthorDashboard';
 import AdminLayout from './components/layout/AdminLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import Background from './components/layout/Background';
 
 const ProtectedRoute = ({ children }) => {
@@ -29,6 +30,11 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+const DashboardSwitcher = () => {
+  const { user } = useAuth();
+  return user?.role === 'admin' ? <AdminDashboard /> : <AuthorDashboard />;
+};
+
 function App() {
   return (
     <AuthProvider>
@@ -43,18 +49,9 @@ function App() {
               <Route path="/articles" element={<BlogListing />} />
               <Route path="/article/:slug" element={<BlogDetail />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
 
-              {/* Author Routes */}
-              <Route 
-                path="/author/dashboard" 
-                element={
-                  <ProtectedRoute>
-                    <AuthorDashboard />
-                  </ProtectedRoute>
-                } 
-              />
-
-              {/* Admin Routes */}
+              {/* Protected Management Routes (Admin & Authors) */}
               <Route
                 path="/admin"
                 element={
@@ -63,7 +60,7 @@ function App() {
                   </ProtectedRoute>
                 }
               >
-                <Route index element={<AdminDashboard />} />
+                <Route index element={<DashboardSwitcher />} />
                 <Route path="posts" element={<PostsManager />} />
                 <Route path="posts/new" element={<PostEditor />} />
                 <Route path="posts/:id/edit" element={<PostEditor />} />

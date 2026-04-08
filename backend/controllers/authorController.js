@@ -142,3 +142,12 @@ export const getAuthorPosts = async (req, res) => {
     res.status(404).json({ message: 'Author not found' });
   }
 };
+// @desc    Get total count of authors
+export const getAuthorsCount = async (req, res) => {
+  try {
+    const count = await prisma.author.count();
+    res.json({ count });
+  } catch (error) {
+    res.status(500).json({ message: "Error counting authors" });
+  }
+};

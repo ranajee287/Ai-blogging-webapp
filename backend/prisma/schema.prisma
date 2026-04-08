@@ -5,6 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model Category {
@@ -39,9 +40,9 @@ model Post {
   excerpt       String?
   featuredImage String?
   status        String   @default("draft")
-  category      Category @relation(fields: [categoryId], references: [id])
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   categoryId    String
-  author        Author?  @relation(fields: [authorId], references: [id])
+  author        Author?  @relation(fields: [authorId], references: [id], onDelete: SetNull)
   authorId      String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt

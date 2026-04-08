@@ -16,7 +16,8 @@ export const getPosts = async (req, res) => {
     });
     res.json(posts);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching posts" });
+    console.error("GET_POSTS_ERROR:", error);
+    res.status(500).json({ message: "Error fetching posts", error: error.message });
   }
 };
 
@@ -71,7 +72,7 @@ export const createPost = async (req, res) => {
         featuredImage,
         status: status || 'draft',
         categoryId: category,
-        authorId: req.user?._id || null, // from middleware
+        authorId: req.user?.id || null, // from middleware
       },
       include: {
         category: true,

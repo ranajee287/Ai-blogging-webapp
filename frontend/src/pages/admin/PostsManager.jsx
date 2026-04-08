@@ -17,12 +17,11 @@ const PostsManager = () => {
 
   const fetchPosts = async () => {
     try {
-      const res = await axios.get('/api/posts');
-      let data = Array.isArray(res.data) ? res.data : [];
-      if (user && user.role !== 'admin') {
-        data = data.filter(p => p.author_id === user._id);
+      const res = await axios.get('/api/admin/posts');
+      // res.data results in { success: true, posts: [...] }
+      if (res.data.success) {
+        setPosts(res.data.posts || []);
       }
-      setPosts(data);
     } catch (error) {
       console.error('Error fetching posts:', error);
     } finally {
@@ -33,8 +32,8 @@ const PostsManager = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this post?')) return;
     try {
-      await axios.delete(`/api/posts/${id}`);
-      setPosts(posts.filter((post) => post._id !== id));
+      await axios.delete(`/api/admin/posts/${id}`);
+      setPosts(posts.filter((post) => post.id !== id));
     } catch (error) {
       console.error('Error deleting post:', error);
     }
@@ -109,7 +108,7 @@ const PostsManager = () => {
                 </tr>
               ) : (
                 filteredPosts.map((post, idx) => (
-                  <tr key={post._id} className="hover:bg-white/[0.03] transition-colors group">
+                  <tr key={post.id} className="hover:bg-white/[0.03] transition-colors group">
                     <td className="px-8 py-6">
                       <div className="flex items-center gap-4">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 flex items-center justify-center flex-shrink-0">
@@ -144,14 +143,14 @@ const PostsManager = () => {
                     <td className="px-8 py-6 text-right">
                       <div className="flex justify-end gap-2">
                         <Link 
-                          to={`/admin/posts/${post._id}/edit`} 
+                          to={`/admin/posts/${post.id}/edit`} 
                           className="p-2.5 rounded-xl bg-white/5 border border-white/5 text-blue-400 hover:bg-blue-600/10 hover:border-blue-500/30 transition-all shadow-sm"
                           title="Edit Entry"
                         >
                           <Edit2 className="w-4 h-4" />
                         </Link>
                         <button 
-                          onClick={() => handleDelete(post._id)} 
+                          onClick={() => handleDelete(post.id)} 
                           className="p-2.5 rounded-xl bg-white/5 border border-white/5 text-red-400 hover:bg-red-600/10 hover:border-red-500/30 transition-all shadow-sm"
                           title="Delete Record"
                         >

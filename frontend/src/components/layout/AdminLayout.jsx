@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, FileText, Database, Settings, Users, ShieldCheck, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, FileText, Database, Settings, Users, ShieldCheck, ChevronRight, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const AdminLayout = () => {
@@ -12,7 +12,7 @@ const AdminLayout = () => {
 
   const menuItems = [
     { 
-      path: user.role === 'admin' ? '/admin' : '/author/dashboard', 
+      path: '/admin', 
       label: user.role === 'admin' ? 'Overview' : 'My Dashboard', 
       icon: LayoutDashboard 
     },
@@ -20,6 +20,11 @@ const AdminLayout = () => {
       path: '/admin/posts', 
       label: user.role === 'admin' ? 'Articles' : 'My Articles', 
       icon: FileText 
+    },
+    { 
+      path: '/admin/posts/new', 
+      label: 'Create New', 
+      icon: Plus 
     },
     ...(user.role === 'admin' ? [
       { path: '/admin/categories', label: 'Categories', icon: Database },

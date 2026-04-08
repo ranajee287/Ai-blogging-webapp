@@ -1,16 +1,44 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { TrendingUp, Activity, Users, FileText, ChevronRight, Zap } from 'lucide-react';
-import { useEffect } from 'react';
 
 const AdminDashboard = () => {
+  const [data, setData] = useState({
+    articles: 0,
+    categories: 0,
+    authors: 0,
+    loading: true
+  });
+
   useEffect(() => {
     if (window.AOS) window.AOS.init();
+    
+    const fetchStats = async () => {
+       try {
+          const [postsRes, catsRes, authsRes] = await Promise.all([
+             axios.get('/api/admin/posts'),
+             axios.get('/api/categories'),
+             axios.get('/api/admin/authors/count').catch(() => ({ data: { count: 0 } }))
+          ]);
+          setData({
+             articles: postsRes.data.posts?.length || 0,
+             categories: catsRes.data.categories?.length || 0,
+             authors: authsRes.data.count || 0,
+             loading: false
+          });
+       } catch (err) {
+          console.error('Stats loading error:', err);
+          setData(prev => ({ ...prev, loading: false }));
+       }
+    };
+    fetchStats();
   }, []);
 
   const stats = [
-    { name: 'Total Articles', value: '1,248', icon: FileText, change: '+12%', changeType: 'increase' },
-    { name: 'Active Categories', value: '8', icon: Activity, change: '+1', changeType: 'increase' },
-    { name: 'Monthly Readers', value: '52.4K', icon: Users, change: '+8.2%', changeType: 'increase' },
-    { name: 'Avg. Engagement', value: '4m 12s', icon: TrendingUp, change: '-2.1%', changeType: 'decrease' },
+    { name: 'Total Articles', value: data.articles, icon: FileText, change: '+0', changeType: 'increase' },
+    { name: 'Active Categories', value: data.categories, icon: Activity, change: '+0', changeType: 'increase' },
+    { name: 'System Authors', value: data.authors, icon: Users, change: '+0', changeType: 'increase' },
+    { name: 'Avg. Engagement', value: '4m 12s', icon: TrendingUp, change: '-0%', changeType: 'decrease' },
   ];
 
   const recentActions = [

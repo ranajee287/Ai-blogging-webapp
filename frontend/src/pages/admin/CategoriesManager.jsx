@@ -30,7 +30,7 @@ const CategoriesManager = () => {
     if (!window.confirm('Are you sure you want to delete this category?')) return;
     try {
       await axios.delete(`/api/categories/${id}`);
-      setCategories(categories.filter((cat) => cat._id !== id));
+      setCategories(categories.filter((cat) => cat.id !== id));
     } catch (error) {
       console.error('Error deleting category:', error);
     }
@@ -148,7 +148,7 @@ const CategoriesManager = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {filteredCategories.map((category, idx) => (
                 <div 
-                  key={category._id} 
+                  key={category.id} 
                   className="group relative flex flex-col justify-between p-8 bg-white/5 border border-white/5 rounded-3xl hover:border-blue-500/30 hover:bg-white/10 transition-all group overflow-hidden"
                   data-aos="fade-up"
                   data-aos-delay={idx * 50}
@@ -163,7 +163,7 @@ const CategoriesManager = () => {
                          SEGMENT {idx + 1}
                        </span>
                        <button 
-                         onClick={() => handleDelete(category._id)} 
+                         onClick={() => handleDelete(category.id)} 
                          className="p-2 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all opacity-0 group-hover:opacity-100"
                          title="Archive Segment"
                        >

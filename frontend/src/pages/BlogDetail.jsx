@@ -13,7 +13,9 @@ const BlogDetail = () => {
     const fetchPost = async () => {
       try {
         const res = await axios.get(`/api/posts/${slug}`);
-        setPost(res.data);
+        if (res.data.success) {
+          setPost(res.data.post);
+        }
       } catch (err) {
         setError(err.response?.data?.message || 'Article not found');
       } finally {
@@ -70,7 +72,7 @@ const BlogDetail = () => {
 
           <div className="flex flex-wrap items-center gap-8 py-6 border-y border-white/5">
             <div className="flex items-center gap-3">
-              <img src={`https://i.pravatar.cc/40?u=${post.author_id}`} className="w-10 h-10 rounded-full border border-white/10" alt="Author" />
+              <img src={`https://i.pravatar.cc/40?u=${post.authorId}`} className="w-10 h-10 rounded-full border border-white/10" alt="Author" />
               <div>
                 <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-0.5">Written By</p>
                 <p className="text-sm font-bold text-white">Policy Expert</p>

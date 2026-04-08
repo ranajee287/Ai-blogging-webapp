@@ -68,7 +68,7 @@ const Navbar = () => {
                 <span className="text-[10px] text-blue-400 font-medium uppercase tracking-widest">{user.role}</span>
               </div>
               <Link
-                to={user.role === 'admin' ? '/admin' : '/author/dashboard'}
+                to="/admin"
                 className="h-9 w-9 rounded-full bg-blue-600/10 border border-blue-600/20 flex items-center justify-center hover:border-blue-600/50 transition-colors"
                 title="Go to Dashboard"
               >
@@ -87,7 +87,7 @@ const Navbar = () => {
               to="/login"
               className="px-5 py-2 rounded-full border border-white/10 bg-white/5 text-sm font-semibold text-white hover:bg-white/10 hover:border-blue-500/50 transition-all active:scale-95"
             >
-              Admin Login
+              Dashboard Login
             </Link>
           )}
 

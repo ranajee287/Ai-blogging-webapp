@@ -11,6 +11,7 @@ const BlogListing = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
+    if (window.AOS) window.AOS.init();
     const fetchData = async () => {
       try {
         const [postsRes, categoriesRes] = await Promise.all([
@@ -18,8 +19,8 @@ const BlogListing = () => {
           axios.get('/api/categories')
         ]);
         
-        setPosts(Array.isArray(postsRes.data) ? postsRes.data.filter(p => p.status === 'published' || !p.status) : []);
-        setCategories(Array.isArray(categoriesRes.data) ? categoriesRes.data : []);
+        setPosts(postsRes.data.posts || []);
+        setCategories(categoriesRes.data.categories || []);
       } catch (error) {
         console.error('Failed to fetch data', error);
       } finally {
@@ -31,7 +32,7 @@ const BlogListing = () => {
   }, []);
 
   const filteredPosts = posts.filter(post => {
-    const matchesCategory = selectedCategory ? (post.category?._id === selectedCategory || post.category?.slug === selectedCategory) : true;
+    const matchesCategory = selectedCategory ? (post.category?.id === selectedCategory || post.category?.slug === selectedCategory) : true;
     const matchesSearch = post.title?.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           post.excerpt?.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
@@ -72,10 +73,10 @@ const BlogListing = () => {
             </button>
             {categories.map((category) => (
               <button
-                key={category._id}
-                onClick={() => setSelectedCategory(category._id)}
+                key={category.id}
+                onClick={() => setSelectedCategory(category.id)}
                 className={`px-6 py-3 rounded-full text-xs font-bold tracking-widest uppercase whitespace-nowrap transition-all border ${
-                  selectedCategory === category._id 
+                  selectedCategory === category.id 
                     ? 'bg-blue-600 border-blue-500 shadow-lg shadow-blue-900/40 text-white' 
                     : 'bg-white/5 border-white/10 text-slate-400 hover:border-white/30'
                 }`}
@@ -93,7 +94,7 @@ const BlogListing = () => {
         ) : filteredPosts.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredPosts.map((post, idx) => (
-              <article key={post._id} className="glass-card rounded-[2.5rem] p-6 hover:-translate-y-2 transition-all group flex flex-col h-full relative overflow-hidden" data-aos="fade-up" data-aos-delay={idx * 50}>
+              <article key={post.id} className="glass-card rounded-[2.5rem] p-6 hover:-translate-y-2 transition-all group flex flex-col h-full relative overflow-hidden" data-aos="fade-up" data-aos-delay={idx * 50}>
                 {post.featuredImage && (
                   <div className="relative h-56 -mx-2 -mt-2 mb-6 rounded-3xl overflow-hidden">
                     <img 
@@ -127,8 +128,8 @@ const BlogListing = () => {
 
                 <div className="mt-auto flex items-center justify-between pt-6 border-t border-white/5">
                   <div className="flex items-center gap-2">
-                    <img src={`https://i.pravatar.cc/32?u=${post.author_id || idx}`} className="w-6 h-6 rounded-full border border-white/10" alt="Author" />
-                    <span className="text-[10px] font-bold text-slate-400">Policy Expert</span>
+                    <img src={post.author?.photo || `https://i.pravatar.cc/32?u=${post.authorId || idx}`} className="w-6 h-6 rounded-full border border-white/10" alt="Author" />
+                    <span className="text-[10px] font-bold text-slate-400">{post.author?.name || 'Policy Expert'}</span>
                   </div>
                   <Link to={`/article/${post.slug}`} className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1 group-hover:gap-2 transition-all">
                     Read Post <ChevronRight className="w-3 h-3" />

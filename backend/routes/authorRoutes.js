@@ -1,6 +1,6 @@
 import express from 'express';
 import multer from 'multer';
-import { getAuthors, getAuthorById, createAuthor, updateAuthor, deleteAuthor, getAuthorPosts } from '../controllers/authorController.js';
+import { getAuthors, getAuthorById, createAuthor, updateAuthor, deleteAuthor, getAuthorPosts, getAuthorsCount } from '../controllers/authorController.js';
 import { protect, admin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -22,6 +22,8 @@ const upload = multer({
     else cb(new Error('Only images are allowed'));
   }
 });
+
+router.get('/count', protect, admin, getAuthorsCount);
 
 router.route('/')
   .get(getAuthors)
